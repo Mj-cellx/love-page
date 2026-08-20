@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love Test Website with Photo Frames</title>
+  <style>
+    :root {
+      --pink-bg: #ffe4e8;
+      --card-bg: #fff0f3;
+      --primary-red: #e63946;
+      --dark-text: #4a1525;
+      --frame-pink: #fdf2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--pink-bg);
+      color: var(--dark-text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 30px 20px;
+      box-shadow: 0 10px 25px rgba(230, 57, 70, 0.15);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: max-width 0.5s ease-in-out;
+    }
+    
+    .container.expanded {
+      max-width: 900px;
+      background-color: var(--frame-pink);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--primary-red);
+    }
+
+    /* Meter Screen */
+    .character-img {
+      font-size: 4rem;
+    }
+
+    .percentage {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--primary-red);
+    }
+
+    .slider-container {
+      width: 80%;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--primary-red);
+      cursor: pointer;
+    }
+
+    .btn {
+      background: var(--primary-red);
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
+      transition: transform 0.1s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Gift Screen */
+    .gifts-grid {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      width: 100%;
+      margin: 20px 0;
+    }
+
+    .gift-box {
+      background: #ffffff;
+      border: 2px solid #ffccd5;
+      border-radius: 12px;
+      padding: 20px 10px;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex: 1;
+    }
+
+    .gift-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    /* Bouquet Styling */
+    .bouquet-wrapper {
+      position: relative;
+      background: #fff;
+      border-radius: 15px;
+      padding: 25px 15px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .flower-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 15px 0;
+      padding: 10px;
+      background: #fff5f7;
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .flower-item {
+      font-size: 2.8rem;
+      animation: float 3s ease-in-out infinite alternate;
+    }
+
+    .flower-item:nth-child(even) {
+      animation-delay: 0.5s;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg); }
+      100% { transform: translateY(-5px) rotate(5deg); }
+    }
+
+    .wrapper-wrap {
+      font-size: 3.5rem;
+      margin-top: -15px;
+    }
+
+    .notes-list {
+      text-align: left;
+      list-style: none;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .notes-list li {
+      margin-bottom: 8px;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .notes-list li::before {
+      content: "💖";
+      position: absolute;
+      left: 0;
+    }
+
+    .letter-text {
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* Frame Gallery View */
+    .gallery-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .gallery-title {
+      font-family: 'Georgia', serif;
+      font-size: 2rem;
+      color: #333;
+    }
+
+    .back-link {
+      font-size: 0.9rem;
+      color: #333;
+      text-decoration: none;
+      border-bottom: 1px solid #333;
+    }
+
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      width: 100%;
+    }
+
+    .frame-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .frame-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .user-photo {
+      position: absolute;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .frame-decor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Individual Frame Positioning */
+    .frame-oval .user-photo {
+      width: 68%;
+      height: 68%;
+      top: 16%;
+      left: 16%;
+      border-radius: 50%;
+    }
+
+    .frame-gold .user-photo {
+      width: 72%;
+      height: 76%;
+      top: 12%;
+      left: 14%;
+      border-radius: 4px;
+    }
+
+    .frame-wood .user-photo {
+      width: 72%;
+      height: 72%;
+      top: 14%;
+      left: 14%;
+      border-radius: 0;
+    }
+
+    .frame-geo .user-photo {
+      width: 64%;
+      height: 64%;
+      top: 18%;
+      left: 18%;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="main-container">
+    
+    <!-- Screen 1: Love Meter -->
+    <div id="screen-meter" class="screen active">
+      <h2 id="meter-status">How much do you love me?</h2>
+      <div class="character-img" id="meter-emoji">🥺</div>
+      <div class="percentage" id="meter-value">0%</div>
+      <div class="slider-container">
+        <input type="range" id="love-slider" min="0" max="1000" value="0">
+      </div>
+      <button class="btn" id="next-btn-1" style="display: none;" onclick="goToScreen('screen-gifts')">Next →</button>
+    </div>
+
+    <!-- Screen 2: Gift Selection -->
+    <div id="screen-gifts" class="screen">
+      <h2>You passed the love test!</h2>
+      <p>Your surprises are waiting for you:</p>
+      <div class="gifts-grid">
+        <div class="gift-box" onclick="goToScreen('screen-bouquet')">🎁</div>
+        <div class="gift-box" onclick="goToScreen('screen-music')">🎁</div>
+        <div class="gift-box" onclick="goToScreen('screen-letter')">🎁</div>
+      </div>
+      <a href="#" class="btn" onclick="openGallery()">See My Special Frames</a>
+    </div>
+
+    <!-- Screen 3: Full Flower Bouquet -->
+    <div id="screen-bouquet" class="screen">
+      <h2>A Bouquet For You 💐</h2>
+      <div class="bouquet-wrapper">
+        <div class="flower-grid">
+          <span class="flower-item">🌹</span>
+          <span class="flower-item">🌸</span>
+          <span class="flower-item">🌺</span>
+          <span class="flower-item">🌷</span>
+          <span class="flower-item">🌻</span>
+          <span class="flower-item">🌹</span>
+          <span class="flower-item">🌼</span>
+          <span class="flower-item">🌸</span>
+          <span class="flower-item">🌷</span>
+          <span class="flower-item">🌺</span>
+          <span class="flower-item">🌹</span>
+          <span class="flower-item">🌻</span>
+        </div>
+        <div class="wrapper-wrap">🎀</div>
+        <ul class="notes-list" style="margin-top: 15px;">
+          <li>You make my heart bloom every day</li>
+          <li>Life feels sweeter with you</li>
+          <li>You make every moment special</li>
+          <li>I choose you forever</li>
+        </ul>
+      </div>
+      <button class="btn" onclick="goToScreen('screen-gifts')">Back to Gifts</button>
+    </div>
+
+    <!-- Screen 4: Music Player with Spotify -->
+    <div id="screen-music" class="screen">
+      <h2>Our Song 🎵</h2>
+      <div class="card-content" style="padding: 10px;">
+        <iframe 
+          style="border-radius:12px" 
+          src="https://open.spotify.com/embed/track/0bfvE1m2I1C992f3O11AC0?utm_source=generator&theme=0" 
+          width="100%" 
+          height="152" 
+          frameBorder="0" 
+          allowfullscreen="" 
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+          loading="lazy">
+        </iframe>
+      </div>
+      <button class="btn" onclick="goToScreen('screen-gifts')">Back to Gifts</button>
+    </div>
+
+    <!-- Screen 5: Letter -->
+    <div id="screen-letter" class="screen">
+      <h2>A Letter From My Heart</h2>
+      <div class="card-content">
+        <p class="letter-text">
+          You make my life feel more beautiful and meaningful, and I feel so lucky to have you. 
+          I love you wholeheartedly, and I can't wait to continue loving you for the rest of my life.
+          <br><br>
+          Thank you for being you and for filling my heart with so much love. 
+          <br><br>
+          <strong>Always, forever. ❤️</strong>
+        </p>
+      </div>
+      <button class="btn" onclick="goToScreen('screen-gifts')">Back to Gifts</button>
+    </div>
+
+    <!-- Screen 6: Flower Frames Gallery View -->
+    <div id="screen-gallery" class="screen">
+      <div class="gallery-header">
+        <h1 class="gallery-title">Flower Frames Gallery</h1>
+        <a href="#" class="back-link" onclick="closeGallery()">BACK TO PREVIOUS SITE →</a>
+      </div>
+
+      <div class="frame-grid">
+        <!-- Frame 1: Cherry Blossom Gold Oval -->
+        <div class="frame-card">
+          <div class="frame-wrapper frame-oval">
+            <img src="WhatsApp Image 2026-08-20 at 12.51.10 PM.jpg" alt="Photo" class="user-photo">
+            <svg class="frame-decor" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#d4af37" stroke-width="3" />
+              <text x="12" y="25" font-size="12">🌸</text>
+              <text x="22" y="16" font-size="10">🌸</text>
+              <text x="68" y="78" font-size="14">🌹</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Frame 2: Ornate Gold Frame with Hydrangeas -->
+        <div class="frame-card">
+          <div class="frame-wrapper frame-gold">
+            <img src="WhatsApp Image 2026-08-20 at 12.51.10 PM.jpg" alt="Photo" class="user-photo">
+            <svg class="frame-decor" viewBox="0 0 100 100">
+              <rect x="12" y="10" width="76" height="80" fill="none" stroke="#c5a059" stroke-width="4" rx="2"/>
+              <text x="5" y="85" font-size="16">🪻</text>
+              <text x="18" y="92" font-size="14">🌸</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Frame 3: Rustic Wooden Frame with Sunflowers -->
+        <div class="frame-card">
+          <div class="frame-wrapper frame-wood">
+            <img src="WhatsApp Image 2026-08-20 at 12.51.10 PM.jpg" alt="Photo" class="user-photo">
+            <svg class="frame-decor" viewBox="0 0 100 100">
+              <rect x="10" y="10" width="80" height="80" fill="none" stroke="#8b5a2b" stroke-width="6"/>
+              <text x="68" y="24" font-size="16">🌻</text>
+              <text x="4" y="88" font-size="16">🌻</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Frame 4: Geometric Gold Frame with Wildflowers -->
+        <div class="frame-card">
+          <div class="frame-wrapper frame-geo">
+            <img src="WhatsApp Image 2026-08-20 at 12.51.10 PM.jpg" alt="Photo" class="user-photo">
+            <svg class="frame-decor" viewBox="0 0 100 100">
+              <polygon points="50,10 85,25 85,75 50,90 15,75 15,25" fill="none" stroke="#d4af37" stroke-width="2"/>
+              <text x="12" y="82" font-size="12">🌷</text>
+              <text x="72" y="85" font-size="12">🌼</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const slider = document.getElementById('love-slider');
+    const meterValue = document.getElementById('meter-value');
+    const meterStatus = document.getElementById('meter-status');
+    const meterEmoji = document.getElementById('meter-emoji');
+    const nextBtn1 = document.getElementById('next-btn-1');
+    const mainContainer = document.getElementById('main-container');
+
+    slider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value);
+      meterValue.innerText = val + '%';
+
+      if (val < 10) {
+        meterStatus.innerText = "Only that much?";
+        meterEmoji.innerText = "😿";
+      } else if (val < 50) {
+        meterStatus.innerText = "That hurts...";
+        meterEmoji.innerText = "💔";
+      } else if (val < 80) {
+        meterStatus.innerText = "Half? Seriously?";
+        meterEmoji.innerText = "🤨";
+      } else if (val < 100) {
+        meterStatus.innerText = "Aww, that's more like it!";
+        meterEmoji.innerText = "🥰";
+      } else {
+        meterStatus.innerText = "Correct answer!";
+        meterEmoji.innerText = "💖";
+        nextBtn1.style.display = 'inline-block';
+      }
+    });
+
+    function goToScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(screenId).classList.add('active');
+      mainContainer.classList.remove('expanded');
+    }
+
+    function openGallery() {
+      goToScreen('screen-gallery');
+      mainContainer.classList.add('expanded');
+    }
+
+    function closeGallery() {
+      mainContainer.classList.remove('expanded');
+      goToScreen('screen-gifts');
+    }
+  </script>
+</body>
+</html>
